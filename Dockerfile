@@ -16,7 +16,7 @@ RUN npx vp check \
 # ---------------------------------------------------------------------------
 # Stage 2: static Go binary with the frontend embedded (built on the build platform)
 # ---------------------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM golang:1.27.3-alpine AS backend
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS backend
 ARG VERSION=dev
 ARG GIT_COMMIT=unknown
 ARG TARGETOS=linux

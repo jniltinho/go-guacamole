@@ -1,7 +1,15 @@
 package server
 
 import (
+	"errors"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/labstack/echo/v5"
 
 	"github.com/jniltinho/go-guacamole/internal/config"
 	"github.com/jniltinho/go-guacamole/internal/store"
@@ -53,5 +61,35 @@ func TestRecordingParamsAndPolicy(t *testing.T) {
 	}
 	if !longer(keepForever, 30) || longer(30, keepForever) || !longer(90, 30) || longer(30, 30) {
 		t.Fatal("retention ordering")
+	}
+}
+
+// failingReader fails on its first read, like a remote recording whose object-storage read breaks before any byte.
+type failingReader struct{}
+
+func (failingReader) Read([]byte) (int, error) { return 0, errors.New("storage read failed") }
+
+// TestRecordingStreamStatus pins Echo v5.5.0's Stream behavior relied on by recording playback: a read that fails
+// before the first byte reaches the API error handler instead of committing an empty 200.
+func TestRecordingStreamStatus(t *testing.T) {
+	a := &App{Log: slog.New(slog.NewTextHandler(io.Discard, nil))}
+	e := echo.NewWithConfig(echo.Config{HTTPErrorHandler: a.errorHandler})
+	for _, tc := range []struct {
+		name   string
+		body   io.Reader
+		status int
+		want   string
+	}{
+		{"failing reader", failingReader{}, http.StatusInternalServerError, `"INTERNAL"`},
+		{"ok reader", strings.NewReader("4.size,1.0;"), http.StatusOK, "4.size,1.0;"},
+	} {
+		e.GET("/"+strings.ReplaceAll(tc.name, " ", "-"), func(c *echo.Context) error {
+			return c.Stream(http.StatusOK, "application/octet-stream", tc.body)
+		})
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/"+strings.ReplaceAll(tc.name, " ", "-"), nil))
+		if rec.Code != tc.status || !strings.Contains(rec.Body.String(), tc.want) {
+			t.Errorf("%s: got %d %q, want %d containing %q", tc.name, rec.Code, rec.Body.String(), tc.status, tc.want)
+		}
 	}
 }

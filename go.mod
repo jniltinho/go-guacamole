@@ -1,13 +1,13 @@
 module github.com/jniltinho/go-guacamole
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/coder/websocket v1.8.15
 	github.com/go-sql-driver/mysql v1.10.1
 	github.com/go-viper/mapstructure/v2 v2.5.0
 	github.com/jackc/pgx/v5 v5.11.0
-	github.com/labstack/echo/v5 v5.4.2
+	github.com/labstack/echo/v5 v5.5.0
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/rclone/gofakes3 v0.0.10
 	github.com/rclone/rclone v1.75.2

@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The version is the git 
 
 ## [Unreleased]
 
+## [0.6.3] — 2026-12-12
+
+### 🔧 Improvements
+- deps: Echo v5.5.0 (was v5.4.2) and Go 1.27.5 (was 1.27.3; `go.mod` and the Docker build image)
+
+### 🐛 Bug Fixes
+- fix: **recording playback** from object storage — a read that fails before the first byte returns an error
+  instead of an empty `200 OK` (Echo v5.5.0 `Stream`)
+
 ## [0.6.2] — 2026-10-30
 
 ### 🔧 Improvements
